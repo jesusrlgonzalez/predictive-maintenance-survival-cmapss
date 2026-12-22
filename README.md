@@ -4,6 +4,8 @@
 
 **[Live demo](https://huggingface.co/spaces/JesusRLGonzalez/predictive-maintenance-survival-cmapss)** | **[Project page](https://jesusrlgonzalez.github.io/predictive-maintenance-survival-cmapss/)**
 
+> **Do you have this problem?** This repository is an open sample of the method. See [the problem and what I propose](https://jesusrlgonzalez.github.io/landing/soluciones/por-edad-o-por-desgaste/) or my [products and services](https://jesusrlgonzalez.github.io/landing/productos/) (Spanish).
+
 [![product-ci](https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss/actions/workflows/product-ci.yml/badge.svg)](https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss/actions/workflows/product-ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
