@@ -20,7 +20,7 @@
   ],
   "short_description": "Which units to service this week; try your work orders",
   "summary": "NASA C-MAPSS engines, or upload your own work orders: the weekly intervention list is computed in your browser and your data never leave it.",
-  "repo": "predictive-maintenance-survival-cmapss",
+  "repo": "tempo-maintenance",
   "license": "mit",
   "streamlitConfig": {
     "theme.base": "light",

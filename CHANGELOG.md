@@ -4,6 +4,12 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.
 
 ## [Unreleased]
 
+### Added
+- `pm_survival.inspection` and a section in «Comparación de políticas»: the highest inspection cost at which condition-based maintenance still beats age replacement. With a failure ten times dearer than a preventive job, 1.9 % of a preventive job per inspection (95 % CI 1.4 % to 2.2 %), inspecting every 5 cycles.
+
+### Renamed
+- Repository renamed to `tempo-maintenance`. The READMEs open with the question, the answer and how it was reached; a short German README was added. No previous figure changes. The Hugging Face address keeps its name.
+
 ### Security
 - Browser demo (Hugging Face Space): the Python requirements are pinned (`plotly==7.1.0`, `lifelines==0.30.3`, `autograd-gamma==0.4.2`, `formulaic==1.2.2`, `interface-meta==2.0.1`, `openpyxl==3.1.5`, `et-xmlfile==2.0.0`), so the code that runs next to an uploaded file no longer changes between visits.
 - The demo page sets a Content-Security-Policy whose `connect-src` only allows the page itself, jsDelivr and PyPI; it also applies to the Pyodide worker.

@@ -8,8 +8,8 @@ authors:
 license: MIT
 version: "1.2.0"
 date-released: "2026-10-16"
-repository-code: "https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss"
-url: "https://jesusrlgonzalez.github.io/predictive-maintenance-survival-cmapss/"
+repository-code: "https://github.com/jesusrlgonzalez/tempo-maintenance"
+url: "https://jesusrlgonzalez.github.io/tempo-maintenance/"
 keywords:
   - survival analysis
   - predictive maintenance

@@ -20,9 +20,9 @@ CSS = """
 
 PIE = (
     '<footer class="pie">© 2026 Jesús R. L. González · Código bajo '
-    '<a href="https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss/blob/main/LICENSE" target="_blank" rel="noopener">licencia MIT</a>'
+    '<a href="https://github.com/jesusrlgonzalez/tempo-maintenance/blob/main/LICENSE" target="_blank" rel="noopener">licencia MIT</a>'
     ' · Flota de ejemplo: datos C-MAPSS simulados por NASA; costos ilustrativos · '
-    '<a href="https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss" target="_blank" rel="noopener">Código fuente</a></footer>'
+    '<a href="https://github.com/jesusrlgonzalez/tempo-maintenance" target="_blank" rel="noopener">Código fuente</a></footer>'
 )
 
 

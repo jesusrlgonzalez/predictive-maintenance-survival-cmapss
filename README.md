@@ -1,12 +1,53 @@
-# Condition-based maintenance with survival analysis (NASA C-MAPSS)
+# Tempo: replace by age or by wear?
 
-*English · [Español](README.es.md)*
+*English · [Español](README.es.md) · [Deutsch](README.de.md)*
 
-**[Live demo](https://huggingface.co/spaces/JesusRLGonzalez/predictive-maintenance-survival-cmapss)** | **[Project page](https://jesusrlgonzalez.github.io/predictive-maintenance-survival-cmapss/)**
+**[Try it](https://huggingface.co/spaces/JesusRLGonzalez/predictive-maintenance-survival-cmapss)** (Spanish) | **[Project page](https://jesusrlgonzalez.github.io/tempo-maintenance/)**
 
-> **Do you have this problem?** This repository is an open sample of the method. See [the problem and what I propose](https://jesusrlgonzalez.github.io/landing/soluciones/por-edad-o-por-desgaste/) or my [products and services](https://jesusrlgonzalez.github.io/landing/productos/) (Spanish).
+**The question.** A workshop replaces parts by calendar, and many come out in good condition. Is it better to wait until they show wear?
 
-[![product-ci](https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss/actions/workflows/product-ci.yml/badge.svg)](https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss/actions/workflows/product-ci.yml)
+**The answer: by wear, if measuring it is cheap.** On 100 engines **simulated** by NASA, deciding by wear costs 40 % less than replacing them all at the same age. But that advantage disappears if each inspection costs more than 1.9 % of a preventive job.
+
+## How I thought about it
+
+1. **What it looked like.** Finding the best age to replace every engine would be enough.
+2. **What stopped me.** My first model looked good (0.82), but it used data from after the moment of the decision. Without it, it scored 0.69, below using age alone (0.71). I rebuilt it on the recent condition of each engine, without looking at the future: 0.85.
+3. **What I compared it with.** Letting engines fail, replacing by age, and a perfect decision nobody can make.
+4. **What I ruled out.** Promising 40 % in any plant. These are simulated engines, and that figure assumes inspections are free.
+5. **What I would do.** First ask what it costs to measure. If a sensor does it, it is worth a trial. If a person has to go each time, replacing by age may still be better.
+
+Concordance (0.85) is how many pairs out of 100 the model gets right about which engine fails first. Guessing gives 50.
+
+## How much can each inspection cost?
+
+The model checks each engine every 5 cycles. This is the highest cost per inspection at which deciding by wear still wins:
+
+| A failure costs | Saving if inspections are free | Maximum per inspection | If a preventive job costs MXN 20,000 |
+|---|---:|---:|---:|
+| 2 preventive jobs | 28 % | 1.0 % of a preventive job | MXN 204 |
+| 5 preventive jobs | 31 % | 1.2 % | MXN 248 |
+| 10 preventive jobs | 40 % | 1.9 % (between 1.4 % and 2.2 %) | MXN 384 |
+| 50 preventive jobs | 44 % | 3.1 % | MXN 621 |
+
+In the demo, tab «Comparación de políticas», you enter your own costs. I did not test less frequent inspections: they would cost less, but the model would see less.
+
+## What it would take in your company
+
+| You need | Detail |
+|---|---|
+| Work orders | Equipment, date, and whether the job was corrective or preventive. No sensors needed to start |
+| Three costs | A failure, a preventive job and an inspection |
+| One person | Whoever decides which equipment stops each week |
+
+**Does this happen where you work?** [Write to me](https://jesusrlgonzalez.github.io/landing/productos/) (Spanish).
+
+> **Provenance.** Version 2 of a personal project from October 2026. The repository was renamed and keeps its history.
+
+---
+
+# Technical detail
+
+[![product-ci](https://github.com/jesusrlgonzalez/tempo-maintenance/actions/workflows/product-ci.yml/badge.svg)](https://github.com/jesusrlgonzalez/tempo-maintenance/actions/workflows/product-ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -90,7 +131,7 @@ python -m pm_survival run   --raw-dir data/raw/cmapss   # SPEC-001 baseline
 python -m pm_survival study --raw-dir data/raw/cmapss   # SPEC-003, ~2 min
 python tools/make_figures.py
 python -m pm_survival.fleet_intake plantilla_ordenes.xlsx   # work-order template for a real fleet
-pytest test/product                                      # 81 tests, no NASA data needed
+pytest test/product                                      # 85 tests, no NASA data needed
 ```
 
 **Docker:** `docker build -t pm-survival . && docker run -p 8501:8501 pm-survival`, then open `http://localhost:8501`.
@@ -121,7 +162,7 @@ Fleet Weibull with β ≈ 4.6 (wear-out), a Weibull AFT model on the first 20 cy
 
 ## Provenance
 
-This repository starts from a single commit (0e1814a, 31 Oct 2026). The earlier C-MAPSS work lives in the published history of [predictive-quality-mlops](https://github.com/jesusrlgonzalez/predictive-quality-mlops): commit [8e5e667](https://github.com/jesusrlgonzalez/predictive-quality-mlops/commit/8e5e667) (4 Oct 2026) added a remaining-useful-life regression (LightGBM with features computed only from past cycles, grouped CV by engine; official test set RMSE 17.2 on FD001 and 14.5 on FD002 against RUL capped at 125, or 18.4 and 26.7 uncapped) and commit [0844292](https://github.com/jesusrlgonzalez/predictive-quality-mlops/commit/0844292) (15 Oct 2026) moved that work here, where it was redone as survival analysis with a condition-based maintenance policy. Those commits are kept as the trace of that decision; the figures above are the current ones.
+This repository starts from a single commit (0e1814a, 31 Oct 2026). The earlier C-MAPSS work lives in the published history of [veto-quality-model](https://github.com/jesusrlgonzalez/veto-quality-model): commit [02b27dd](https://github.com/jesusrlgonzalez/veto-quality-model/commit/02b27dd) (4 Oct 2026) added a remaining-useful-life regression (LightGBM with features computed only from past cycles, grouped CV by engine; official test set RMSE 17.2 on FD001 and 14.5 on FD002 against RUL capped at 125, or 18.4 and 26.7 uncapped) and commit [e4a84f0](https://github.com/jesusrlgonzalez/veto-quality-model/commit/e4a84f0) (15 Oct 2026) moved that work here, where it was redone as survival analysis with a condition-based maintenance policy. Those commits are kept as the trace of that decision; the figures above are the current ones.
 
 ## Limits
 

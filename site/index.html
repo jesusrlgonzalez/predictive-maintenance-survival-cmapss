@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Condition-based maintenance | Jesús R. L. González</title>
 <meta name="description" content="With a failure ten times more expensive than a preventive job, a survival model that reads each engine&#x27;s recent condition decides when to intervene, and is compared with replacing the whole fleet by age.">
-<meta property="og:title" content="Which engines should be serviced now?">
+<meta property="og:title" content="Replace by age or by wear?">
 <meta property="og:description" content="−40 % maintenance cost against age replacement">
-<meta property="og:image" content="https://jesusrlgonzalez.github.io/predictive-maintenance-survival-cmapss/figures/policy_cost_ratio10.png">
+<meta property="og:image" content="https://jesusrlgonzalez.github.io/tempo-maintenance/figures/policy_cost_ratio10.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 /* Señal de campo: tokens del archivo de Figma «Predix · MVP 3», propuesta B */
 :root{--blanco:#FFFFFF;--negro-senal:#0E0F11;--amarillo-vial:#FFD21F;--agotado:#D7261E;--a-favor:#1F7A3D;--gris-texto:#4A4E54;--linea:#C9CDD1;--fondo:#F6F7F5;--salida:cubic-bezier(.2,.8,.2,1);color-scheme:light}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
 body{margin:0;background:var(--blanco);color:var(--negro-senal);font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1.0625rem;line-height:1.55;font-variant-numeric:tabular-nums}
 a{color:var(--negro-senal);text-underline-offset:.18em;text-decoration-thickness:1.5px}
 a:focus-visible,.btn:focus-visible{outline:2px solid var(--negro-senal);outline-offset:2px;box-shadow:0 0 0 5px var(--amarillo-vial);border-radius:4px}
@@ -64,22 +64,23 @@ footer a{font-weight:600}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a href="https://github.com/jesusrlgonzalez">Jesús R. L. González</a><a href="https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss">Source code on GitHub</a></header>
+<header class="top"><a href="https://github.com/jesusrlgonzalez">Jesús R. L. González</a><a href="https://github.com/jesusrlgonzalez/tempo-maintenance">Source code on GitHub</a></header>
 <main>
 <div class="hero">
 <div>
-<h1>Which engines should be serviced now?</h1>
+<h1>Replace by age or by wear?</h1>
 <p class="lead">With a failure ten times more expensive than a preventive job, a survival model that reads each engine&#x27;s recent condition decides when to intervene, and is compared with replacing the whole fleet by age.</p>
-<div class="actions"><a class="btn primary" href="https://huggingface.co/spaces/JesusRLGonzalez/predictive-maintenance-survival-cmapss">Open the live demo</a><a class="btn secondary" href="https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss">Read the code</a></div>
+<div class="actions"><a class="btn primary" href="https://huggingface.co/spaces/JesusRLGonzalez/predictive-maintenance-survival-cmapss">Open the live demo</a><a class="btn secondary" href="https://github.com/jesusrlgonzalez/tempo-maintenance">Read the code</a></div>
 </div>
-<div class="tagbox"><p class="tag"><span class="value">−40 %</span><span class="label">maintenance cost against age replacement</span><span class="note">NASA C-MAPSS FD001, 100 engines, out of fold</span></p></div>
+<div class="tagbox"><p class="tag"><span class="value">−40 %</span><span class="label">maintenance cost against age replacement</span><span class="note">100 engines simulated by NASA, evaluated out of fold. Assumes free inspections</span></p></div>
 </div>
 <section aria-labelledby="result"><h2 id="result">What the result means</h2><dl class="facts"><div><dt>In-service failures</dt><dd>1 of 100 engines</dd></div><div><dt>Useful life used</dt><dd>91 % vs 50 % with age replacement</dd></div><div><dt>Ranking quality</dt><dd>Concordance 0.85 (95 % CI 0.80–0.89) vs 0.71 for age alone</dd></div><div><dt>Robustness</dt><dd>28–45 % saving for failure/preventive cost ratios from 2 to 50</dd></div></dl></section>
+<section aria-labelledby="insp"><h2 id="insp">How much can each inspection cost?</h2><p style="max-width:62ch;margin:0">The model checks each engine every 5 cycles. The advantage disappears if an inspection costs more than 1.9 % of a preventive job (between 1.4 % and 2.2 %). If a sensor measures the wear, that is easy to meet. If a person has to go each time, replacing by age may still be better.</p></section>
 <section aria-labelledby="chart"><h2 id="chart" class="visually-plain">The main chart</h2><figure><img src="figures/policy_cost_ratio10.png" alt="Cost per 1,000 cycles by maintenance policy" loading="lazy"><figcaption>Cost by policy with a failure ten times more expensive than a preventive job.</figcaption></figure></section>
-<section class="two"><div><h2>How the decision was made</h2><ol><li>Survival table with right-censoring and engines grouped in every split.</li><li>Landmark model: only the last 20 cycles up to each inspection, never the future.</li><li>Renewal-reward backtest of four policies, threshold tuned by inner cross-validation.</li><li>Confidence intervals by engine bootstrap and a calibration check.</li></ol></div><div><h2>What it does not claim</h2><ul><li>Data simulated by NASA; not a production or aeronautical system.</li><li>One operating regime and one failure mode (FD001).</li><li>Costs are illustrative.</li></ul><p><a href="https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss/blob/main/models/MODEL_CARD_LANDMARK_FD001.md">Model card</a> and full evidence in the repository.</p></div></section>
+<section class="two"><div><h2>How the decision was made</h2><ol><li>Survival table with right-censoring and engines grouped in every split.</li><li>Landmark model: only the last 20 cycles up to each inspection, never the future.</li><li>Renewal-reward backtest of four policies, threshold tuned by inner cross-validation.</li><li>Confidence intervals by engine bootstrap and a calibration check.</li></ol></div><div><h2>What it does not claim</h2><ul><li>Data simulated by NASA; not a production or aeronautical system.</li><li>One operating regime and one failure mode (FD001).</li><li>Costs are illustrative, and the 40 % assumes inspections are free.</li></ul><p><a href="https://github.com/jesusrlgonzalez/tempo-maintenance/blob/main/models/MODEL_CARD_LANDMARK_FD001.md">Model card</a> and full evidence in the repository.</p></div></section>
 <section><div class="demo"><div><h2>Try it</h2><p>Choose the failure/preventive cost ratio and see which engines to service this week.</p></div><a class="btn primary" href="https://huggingface.co/spaces/JesusRLGonzalez/predictive-maintenance-survival-cmapss">Open the live demo</a></div></section>
 </main>
-<footer><p>Do you have this problem in your company? <a href="https://jesusrlgonzalez.github.io/landing/soluciones/por-edad-o-por-desgaste/">See what I propose</a> or my <a href="https://jesusrlgonzalez.github.io/landing/productos/">products and services</a> (in Spanish).</p><p>Other projects</p><ul><li><a href="https://jesusrlgonzalez.github.io/aps-failure-intelligence/">APS failure triage</a></li><li><a href="https://jesusrlgonzalez.github.io/steel-plates-quality-mlops/">Steel-plate defect classification</a></li><li><a href="https://jesusrlgonzalez.github.io/predictive-quality-mlops/">Predictive quality on SECOM</a></li><li><a href="https://jesusrlgonzalez.github.io/scrap-copq-analytics/">Scrap and cost of poor quality</a></li><li><a href="https://jesusrlgonzalez.github.io/predix/">Demand and inventory for grocery stores</a></li></ul><p>Jesús R. L. González, data scientist in manufacturing operations and quality.</p></footer>
+<footer><p>Do you have this problem in your company? <a href="https://jesusrlgonzalez.github.io/landing/soluciones/por-edad-o-por-desgaste/">See what I propose</a> or my <a href="https://jesusrlgonzalez.github.io/landing/productos/">products and services</a> (in Spanish).</p><p>Other projects</p><ul><li><a href="https://jesusrlgonzalez.github.io/triage-fleet-failures/">APS failure triage</a></li><li><a href="https://jesusrlgonzalez.github.io/focus-steel-inspection/">Steel-plate defect classification</a></li><li><a href="https://jesusrlgonzalez.github.io/veto-quality-model/">Predictive quality on SECOM</a></li><li><a href="https://jesusrlgonzalez.github.io/pareto-scrap-cost/">Scrap and cost of poor quality</a></li><li><a href="https://jesusrlgonzalez.github.io/balance-route-orders/">Demand and inventory for grocery stores</a></li></ul><p>Jesús R. L. González, data scientist in manufacturing operations and quality.</p></footer>
 </div>
 </body>
 </html>

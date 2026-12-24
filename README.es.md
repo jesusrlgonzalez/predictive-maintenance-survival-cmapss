@@ -1,12 +1,53 @@
-# Mantenimiento por condición con análisis de supervivencia (NASA C-MAPSS)
+# Tempo: ¿cambio la pieza por edad o por desgaste?
 
-*[English](README.md) · Español*
+*[English](README.md) · Español · [Deutsch](README.de.md)*
 
-**[Demo en vivo](https://huggingface.co/spaces/JesusRLGonzalez/predictive-maintenance-survival-cmapss)** | **[Página del proyecto](https://jesusrlgonzalez.github.io/predictive-maintenance-survival-cmapss/)**
+**[Pruébalo](https://huggingface.co/spaces/JesusRLGonzalez/predictive-maintenance-survival-cmapss)** | **[Página del proyecto](https://jesusrlgonzalez.github.io/tempo-maintenance/)**
 
-> **¿Tienes este problema?** Este repositorio es una muestra abierta del método. Mira [el problema y lo que propongo](https://jesusrlgonzalez.github.io/landing/soluciones/por-edad-o-por-desgaste/) o mis [productos y servicios](https://jesusrlgonzalez.github.io/landing/productos/).
+**La pregunta.** Un taller cambia piezas por calendario y muchas salen en buen estado. ¿Conviene esperar a que muestren desgaste?
 
-[![product-ci](https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss/actions/workflows/product-ci.yml/badge.svg)](https://github.com/jesusrlgonzalez/predictive-maintenance-survival-cmapss/actions/workflows/product-ci.yml)
+**La respuesta: por desgaste, si medirlo sale barato.** En 100 motores **simulados** por la NASA, decidir por el desgaste cuesta 40 % menos que cambiarlos todos a la misma edad. Pero esa ventaja desaparece si cada inspección cuesta más de 1.9 % de un preventivo.
+
+## Cómo lo pensé
+
+1. **Lo que parecía.** Bastaba con encontrar la mejor edad para cambiar todos los motores.
+2. **Lo que me detuvo.** Mi primer modelo parecía bueno (0.82), pero usaba datos posteriores al momento de decidir. Sin ellos quedó en 0.69, por debajo de usar solo la edad (0.71). Lo rehíce con el estado reciente de cada motor, sin mirar el futuro: 0.85.
+3. **Contra qué lo comparé.** Contra dejar fallar, contra cambiar por edad y contra una decisión perfecta que nadie puede tomar.
+4. **Lo que descarté.** Prometer 40 % en cualquier planta. Son motores simulados, y ese número supone que inspeccionar es gratis.
+5. **Lo que haría.** Preguntar primero cuánto cuesta medir. Si lo hace un sensor, vale la pena probar. Si va una persona cada vez, quizá convenga seguir por edad.
+
+La concordancia (0.85) dice en cuántas de cada 100 parejas el modelo acierta cuál fallará antes. Adivinar da 50.
+
+## ¿Cuánto puede costar cada inspección?
+
+El modelo revisa cada motor cada 5 ciclos. Este es el costo máximo por inspección para que decidir por desgaste siga ganando:
+
+| Una falla cuesta | Ahorro si inspeccionar es gratis | Máximo por inspección | Si un preventivo cuesta 20,000 pesos |
+|---|---:|---:|---:|
+| 2 preventivos | 28 % | 1.0 % de un preventivo | 204 pesos |
+| 5 preventivos | 31 % | 1.2 % | 248 pesos |
+| 10 preventivos | 40 % | 1.9 % (entre 1.4 % y 2.2 %) | 384 pesos |
+| 50 preventivos | 44 % | 3.1 % | 621 pesos |
+
+En la demo, pestaña «Comparación de políticas», pones tus costos. No probé inspecciones menos frecuentes: costarían menos, pero el modelo vería menos.
+
+## Qué haría falta en tu empresa
+
+| Necesitas | Detalle |
+|---|---|
+| Órdenes de trabajo | Equipo, fecha y si fue correctiva o preventiva. No hacen falta sensores para empezar |
+| Tres costos | Una falla, un preventivo y una inspección |
+| Una persona | Quien decide qué equipo se detiene cada semana |
+
+**¿Esto te pasa en tu trabajo?** [Escríbeme](https://jesusrlgonzalez.github.io/landing/productos/).
+
+> **Procedencia.** Versión 2 de un proyecto propio de octubre de 2026. El repositorio cambió de nombre y conserva su historial.
+
+---
+
+# Detalle técnico
+
+[![product-ci](https://github.com/jesusrlgonzalez/tempo-maintenance/actions/workflows/product-ci.yml/badge.svg)](https://github.com/jesusrlgonzalez/tempo-maintenance/actions/workflows/product-ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -90,7 +131,7 @@ python -m pm_survival run   --raw-dir data/raw/cmapss   # baseline SPEC-001
 python -m pm_survival study --raw-dir data/raw/cmapss   # SPEC-003, ~2 min
 python tools/make_figures.py
 python -m pm_survival.fleet_intake plantilla_ordenes.xlsx   # plantilla de órdenes para una flota real
-pytest test/product                                      # 81 pruebas, sin datos NASA
+pytest test/product                                      # 85 pruebas, sin datos NASA
 ```
 
 **Docker:** `docker build -t pm-survival . && docker run -p 8501:8501 pm-survival` y abre `http://localhost:8501`.
@@ -122,12 +163,12 @@ Weibull de flota con β ≈ 4.6 (desgaste), modelo Weibull AFT sobre los primero
 
 ## Procedencia
 
-Este repositorio parte de un único commit (0e1814a, 31 oct 2026). El trabajo anterior con C-MAPSS está en el historial publicado de [predictive-quality-mlops](https://github.com/jesusrlgonzalez/predictive-quality-mlops): el commit [8e5e667](https://github.com/jesusrlgonzalez/predictive-quality-mlops/commit/8e5e667) (4 oct 2026) añadió una regresión de vida útil restante (LightGBM con variables calculadas solo con ciclos pasados y validación cruzada agrupada por motor; RMSE en el conjunto de prueba oficial de 17.2 en FD001 y 14.5 en FD002 contra la RUL con tope de 125, o 18.4 y 26.7 sin tope) y el commit [0844292](https://github.com/jesusrlgonzalez/predictive-quality-mlops/commit/0844292) (15 oct 2026) la trasladó aquí, donde se rehízo como análisis de supervivencia con política de mantenimiento por condición. Esos commits se conservan como traza de esa decisión; las cifras vigentes son las de arriba.
+Este repositorio parte de un único commit (0e1814a, 31 oct 2026). El trabajo anterior con C-MAPSS está en el historial publicado de [veto-quality-model](https://github.com/jesusrlgonzalez/veto-quality-model): el commit [02b27dd](https://github.com/jesusrlgonzalez/veto-quality-model/commit/02b27dd) (4 oct 2026) añadió una regresión de vida útil restante (LightGBM con variables calculadas solo con ciclos pasados y validación cruzada agrupada por motor; RMSE en el conjunto de prueba oficial de 17.2 en FD001 y 14.5 en FD002 contra la RUL con tope de 125, o 18.4 y 26.7 sin tope) y el commit [e4a84f0](https://github.com/jesusrlgonzalez/veto-quality-model/commit/e4a84f0) (15 oct 2026) la trasladó aquí, donde se rehízo como análisis de supervivencia con política de mantenimiento por condición. Esos commits se conservan como traza de esa decisión; las cifras vigentes son las de arriba.
 
 ## Límites
 
 - FD001 tiene un solo régimen de operación y un solo modo de falla; FD002–FD004 exigen reentrenar y revalidar.
-- Costos ilustrativos; la inspección se supone gratuita y con los últimos 20 ciclos de datos disponibles.
+- Costos ilustrativos; la inspección se supone gratuita en las tablas de esta sección y con los últimos 20 ciclos de datos disponibles.
 - Datos simulados: una planta real tiene ruido de medición, sensores caídos y mantenimientos imperfectos.
 - El modelo no está promovido a producción.
 

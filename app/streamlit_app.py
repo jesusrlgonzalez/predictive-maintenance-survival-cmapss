@@ -29,6 +29,7 @@ if str(SRC) not in sys.path:
 
 from pm_survival import decision as Dec  # noqa: E402
 from pm_survival import explain as X  # noqa: E402
+from pm_survival import inspection as Insp  # noqa: E402
 from pm_survival import models as M  # noqa: E402
 
 DEMO = ROOT / "reports" / "demo"
@@ -39,7 +40,7 @@ POLICY_NAMES = {
     "oracle": "Oráculo (cota teórica)",
 }
 
-st.set_page_config(page_title="Mantenimiento por condición — C-MAPSS", layout="wide")
+st.set_page_config(page_title="Tempo · ¿por edad o por desgaste?", layout="wide")
 from pm_survival.estilo import aplicar as aplicar_estilo  # noqa: E402
 
 aplicar_estilo()
@@ -163,6 +164,27 @@ with tab_policy:
         "Backtest fuera de pliegue (5 × 5 CV agrupada) sobre 100 motores run-to-failure. "
         "Detalle e intervalos de confianza: `reports/landmark_FD001.md`."
     )
+
+    st.subheader("¿Y si inspeccionar cuesta?")
+    limit = Insp.break_even(age["cost_per_1000_cycles"], cond["cost_per_1000_cycles"])
+    st.markdown(
+        "El ahorro de arriba supone que medir el desgaste es gratis. Pasa si un sensor lo hace solo; no pasa si va una persona. "
+        f"El modelo revisa cada {Insp.STEP} ciclos, así que ese costo se repite muchas veces."
+    )
+    a, b = st.columns(2)
+    prev_mxn = a.number_input("Costo de un preventivo (MXN)", 100, 10_000_000, 20_000, 1_000)
+    insp_mxn = b.number_input("Costo de cada inspección (MXN)", 0, 1_000_000, 100, 10)
+    insp = insp_mxn / prev_mxn
+    total = Insp.cost_with_inspection(cond["cost_per_1000_cycles"], insp)
+    left = 1.0 - total / age["cost_per_1000_cycles"]
+    c1, c2 = st.columns(2)
+    c1.metric("Máximo que puede costar cada inspección", f"{limit * prev_mxn:,.0f} MXN", help=f"{limit:.1%} de un preventivo")
+    c2.metric("Ahorro con tu costo de inspección", f"{left:.0%}")
+    if insp < limit:
+        st.success(f"Con {insp_mxn:,.0f} MXN por inspección, decidir por desgaste sigue costando menos que cambiar por edad.")
+    else:
+        st.warning(f"Con {insp_mxn:,.0f} MXN por inspección, conviene cambiar por edad: medir tan seguido cuesta más de lo que ahorra.")
+    st.caption("Costos de ejemplo. No probé inspecciones menos frecuentes: serían más baratas, pero el modelo vería menos.")
 
 # ------------------------------------------------------------------ 3. fleet reliability (age policy)
 with tab_fleet:
